@@ -61,6 +61,7 @@ for (const event of sortedEvents) {
             return (
               <div
                 data-influenced-by={(event.influenced_by || []).join(',')}
+                data-influences={(event.influences || []).join(',')}
                 style="display: contents;"
               >
                 <TimelineEvent
@@ -236,6 +237,33 @@ for (const event of sortedEvents) {
     to { opacity: 1; transform: translateX(0); }
   }
 
+  /* Focus mode: dim unrelated cards, highlight connected ones */
+  :global(.timeline-event.dimmed) {
+    opacity: 0.15 !important;
+    pointer-events: none;
+  }
+
+  :global(.timeline-event.focused) .event-card {
+    border-color: var(--card-accent) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--card-accent) 30%, transparent),
+                0 8px 32px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  :global(.timeline-event.connected) .event-card {
+    border-color: var(--card-accent) !important;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-accent) 20%, transparent),
+                0 4px 16px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  :global(.connection-path.dimmed-line) {
+    opacity: 0.05 !important;
+  }
+
+  :global(.connection-path.highlighted-line) {
+    opacity: 0.7 !important;
+    stroke-width: 2.5 !important;
+  }
+
   @media (max-width: 900px) {
     .timeline-axis {
       left: 16px;
@@ -244,12 +272,19 @@ for (const event of sortedEvents) {
 </style>
 
 <script>
-  // Transfer influenced_by data from wrapper div to the timeline-event element
+  // Transfer influenced_by and influences data from wrapper div to the timeline-event element
   document.querySelectorAll('[data-influenced-by]').forEach(wrapper => {
     const value = wrapper.getAttribute('data-influenced-by');
     const event = wrapper.querySelector('.timeline-event');
     if (event && value) {
       event.setAttribute('data-influenced-by', value);
+    }
+  });
+  document.querySelectorAll('[data-influences]').forEach(wrapper => {
+    const value = wrapper.getAttribute('data-influences');
+    const event = wrapper.querySelector('.timeline-event');
+    if (event && value) {
+      event.setAttribute('data-influences', value);
     }
   });
 
@@ -281,5 +316,84 @@ for (const event of sortedEvents) {
     if (!el.classList.contains('visible-instant')) {
       observer.observe(el);
     }
+  });
+
+  // Click-to-highlight: click a card to focus its connections
+  let focusedId: string | null = null;
+
+  function clearFocus() {
+    focusedId = null;
+    document.querySelectorAll('.timeline-event').forEach(el => {
+      el.classList.remove('dimmed', 'focused', 'connected');
+    });
+    document.querySelectorAll('.connection-path').forEach(el => {
+      el.classList.remove('dimmed-line', 'highlighted-line');
+    });
+  }
+
+  function focusCard(clickedEl: Element) {
+    const id = clickedEl.getAttribute('data-id');
+    if (!id || id === focusedId) {
+      clearFocus();
+      return;
+    }
+    focusedId = id;
+
+    // Get connected IDs from both directions
+    const influences = (clickedEl.getAttribute('data-influences') || '').split(',').filter(Boolean);
+    const influencedBy = (clickedEl.getAttribute('data-influenced-by') || '').split(',').filter(Boolean);
+    const connectedIds = new Set([...influences, ...influencedBy]);
+
+    // Apply classes to all events
+    document.querySelectorAll('.timeline-event').forEach(el => {
+      const elId = el.getAttribute('data-id');
+      el.classList.remove('dimmed', 'focused', 'connected');
+      if (elId === id) {
+        el.classList.add('focused');
+      } else if (connectedIds.has(elId!)) {
+        el.classList.add('connected');
+      } else {
+        el.classList.add('dimmed');
+      }
+    });
+
+    // Apply classes to connection lines
+    document.querySelectorAll('.connection-path').forEach(path => {
+      const source = (path as SVGElement).dataset.source;
+      const target = (path as SVGElement).dataset.target;
+      path.classList.remove('dimmed-line', 'highlighted-line');
+      if (source === id || target === id || connectedIds.has(source!) || connectedIds.has(target!)) {
+        // Only highlight if BOTH ends are in the focus set
+        const focusSet = new Set([id, ...connectedIds]);
+        if (focusSet.has(source!) && focusSet.has(target!)) {
+          path.classList.add('highlighted-line');
+        } else {
+          path.classList.add('dimmed-line');
+        }
+      } else {
+        path.classList.add('dimmed-line');
+      }
+    });
+  }
+
+  // Attach click handlers to cards
+  document.querySelectorAll('.timeline-event .event-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      const eventEl = card.closest('.timeline-event');
+      if (eventEl) focusCard(eventEl);
+    });
+  });
+
+  // Click empty space to clear focus
+  document.querySelector('.timeline-container')?.addEventListener('click', (e) => {
+    const target = e.target as Element;
+    if (!target.closest('.event-card')) {
+      clearFocus();
+    }
+  });
+
+  // Escape key to clear focus
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') clearFocus();
   });
 </script>

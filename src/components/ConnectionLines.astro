@@ -82,6 +82,8 @@
         path.setAttribute('opacity', '0.3');
         path.setAttribute('marker-end', 'url(#arrowhead)');
         path.classList.add('connection-path', 'connection-line');
+        path.dataset.source = sourceId;
+        path.dataset.target = targetId;
         if (category) path.dataset.category = category;
 
         svg.appendChild(path);
