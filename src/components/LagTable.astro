@@ -1,0 +1,181 @@
+---
+interface LagEntry {
+  community: string;
+  feature: string;
+  lag: string;
+}
+
+const entries: LagEntry[] = [
+  { community: "Ralph Wiggum Loop (Jul '25)", feature: "Official Ralph Plugin (Jan '26)", lag: "~6 mo" },
+  { community: "CodeRabbit CLI Reviews (Sep '25)", feature: "Multi-Agent Code Review (Mar '26)", lag: "~6 mo" },
+  { community: "ACFS / DCG Hooks (Oct '25)", feature: "HTTP Hooks & Plugin Frontmatter", lag: "~3-4 mo" },
+  { community: "Agent Mail (Oct '25)", feature: "Channels & Agent Teams (Mar '26)", lag: "~5 mo" },
+  { community: "pi-mono Skills (Nov '25)", feature: "Agent Skills Standard (Oct '25)", lag: "co-dev" },
+  { community: "Gas Town Worktrees (Dec '25)", feature: "Subagent Worktree Isolation (Feb '26)", lag: "~2 mo" },
+  { community: "Gas Town Orchestration (Jan '26)", feature: "Agent Teams (Mar '26)", lag: "~2-3 mo" },
+  { community: "Continuous Claude / Letta / QMD", feature: "Auto-Memory (Feb '26)", lag: "~2-3 mo" },
+  { community: "oh-my-opencode LSP Tools", feature: "Native LSP Tool (Feb '26)", lag: "~1-2 mo" },
+  { community: "dmux / Superset / Axel-app", feature: "Worktree + Teams (Feb-Mar '26)", lag: "~1-2 mo" },
+  { community: "agentchattr / Kimaki", feature: "Channels & Remote Control (Mar '26)", lag: "~2 mo" },
+  { community: "superpowers Methodology", feature: "Plan + /review + Code Review", lag: "~2 mo" },
+  { community: "agentlens / Entire / Readout", feature: "/insights + Session Observability", lag: "ongoing" },
+];
+---
+
+<section class="lag-section" id="lag-table">
+  <div class="lag-inner">
+    <h2 class="lag-title">The Absorption Lag</h2>
+    <p class="lag-subtitle">How long between community proof-of-concept and native Claude Code feature</p>
+
+    <div class="lag-table-wrapper">
+      <table class="lag-table">
+        <thead>
+          <tr>
+            <th>Community Innovation</th>
+            <th>Claude Code Feature</th>
+            <th>Lag</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map(entry => (
+            <tr>
+              <td class="cell-community">{entry.community}</td>
+              <td class="cell-feature">{entry.feature}</td>
+              <td class="cell-lag">
+                <span class:list={['lag-badge', {
+                  'lag-short': entry.lag.includes('1-2') || entry.lag.includes('2 mo') || entry.lag === 'co-dev',
+                  'lag-medium': entry.lag.includes('2-3') || entry.lag.includes('3-4'),
+                  'lag-long': entry.lag.includes('5') || entry.lag.includes('6'),
+                  'lag-ongoing': entry.lag === 'ongoing' || entry.lag === 'co-dev',
+                }]}>
+                  {entry.lag}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="lag-note">The gap is shrinking. Early innovations took ~6 months. Recent ones: ~1-2 months.</p>
+  </div>
+</section>
+
+<style>
+  .lag-section {
+    padding: 6rem 2rem;
+    background: linear-gradient(180deg, var(--bg) 0%, rgba(124, 106, 239, 0.03) 50%, var(--bg) 100%);
+  }
+
+  .lag-inner {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .lag-title {
+    font-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .lag-subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 3rem;
+  }
+
+  .lag-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .lag-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .lag-table th {
+    text-align: left;
+    padding: 0.85rem 1.2rem;
+    font-weight: 600;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lag-table td {
+    padding: 0.75rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .lag-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .lag-table tr:hover td {
+    background: var(--bg-card);
+  }
+
+  .cell-community {
+    color: var(--community);
+    font-weight: 500;
+  }
+
+  .cell-feature {
+    color: var(--claude);
+    font-weight: 500;
+  }
+
+  .cell-lag {
+    white-space: nowrap;
+  }
+
+  .lag-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid;
+  }
+
+  .lag-short {
+    color: #10b981;
+    border-color: rgba(16, 185, 129, 0.25);
+    background: rgba(16, 185, 129, 0.08);
+  }
+
+  .lag-medium {
+    color: #f59e0b;
+    border-color: rgba(245, 158, 11, 0.25);
+    background: rgba(245, 158, 11, 0.08);
+  }
+
+  .lag-long {
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.25);
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  .lag-ongoing {
+    color: var(--text-dim);
+    border-color: var(--border);
+    background: transparent;
+  }
+
+  .lag-note {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-top: 1.5rem;
+    font-style: italic;
+  }
+</style>

@@ -1,0 +1,451 @@
+meta:
+  title: "From the Community to the Core"
+  subtitle: "How Open-Source Projects Shaped Claude Code"
+  description: "A visual timeline of community innovations that became first-party Claude Code features"
+  author: ""
+  lastUpdated: "2026-03-23"
+
+categories:
+  autonomous-loops:
+    label: "Autonomous Loops"
+    color: "#f59e0b"
+    icon: "🔄"
+  transparency:
+    label: "Transparency & Observability"
+    color: "#8b5cf6"
+    icon: "🔍"
+  skills:
+    label: "Skills & Extensions"
+    color: "#10b981"
+    icon: "🧩"
+  safety:
+    label: "Safety & Infrastructure"
+    color: "#ef4444"
+    icon: "🛡️"
+  orchestration:
+    label: "Multi-Agent Orchestration"
+    color: "#3b82f6"
+    icon: "🏗️"
+  memory:
+    label: "Memory & Context"
+    color: "#ec4899"
+    icon: "🧠"
+  code-intelligence:
+    label: "Code Intelligence"
+    color: "#06b6d4"
+    icon: "⚡"
+  communication:
+    label: "Inter-Agent Communication"
+    color: "#f97316"
+    icon: "💬"
+  review:
+    label: "Code Review"
+    color: "#84cc16"
+    icon: "✅"
+
+events:
+  # ── Claude Code milestones ──────────────────────────────
+  - id: cc-launch
+    date: "2025-02"
+    side: claude-code
+    category: autonomous-loops
+    title: "Research Preview Launch"
+    description: "Claude Code released as a bare-bones CLI — chat, edit files, run bash."
+    milestone: true
+
+  - id: cc-ga
+    date: "2025-05"
+    side: claude-code
+    category: autonomous-loops
+    title: "General Availability"
+    description: "Claude Code goes GA alongside Claude 4."
+    milestone: true
+
+  - id: cc-hooks
+    date: "2025-06"
+    side: claude-code
+    category: safety
+    title: "Hooks Ship"
+    description: "PreToolUse / PostToolUse hook system lets developers run custom code before and after tool calls."
+    milestone: true
+
+  - id: cc-subagents
+    date: "2025-09"
+    side: claude-code
+    category: orchestration
+    title: "Subagents & Plan Mode"
+    description: "Subagent spawning and read-only Plan mode for safe code exploration."
+    milestone: true
+
+  - id: cc-skills
+    date: "2025-10"
+    side: claude-code
+    category: skills
+    title: "Agent Skills Standard"
+    description: "SKILL.md convention with YAML frontmatter. Cross-tool compatibility with pi, Codex CLI, Amp, Droid."
+    milestone: true
+    influenced_by:
+      - pi-mono
+
+  - id: cc-plugins
+    date: "2026-01"
+    side: claude-code
+    category: skills
+    title: "Plugins Ship"
+    description: "11 plugins at launch, including the official Ralph Wiggum Loop plugin."
+    milestone: true
+    influenced_by:
+      - ralph-loop
+      - acfs
+
+  - id: cc-worktrees
+    date: "2026-02"
+    side: claude-code
+    category: orchestration
+    title: "Subagent Worktree Isolation"
+    description: "isolation: 'worktree' gives each subagent its own repo copy. Sparse checkout for monorepos."
+    milestone: true
+    influenced_by:
+      - gastown
+      - dmux
+      - superset
+
+  - id: cc-auto-memory
+    date: "2026-02"
+    side: claude-code
+    category: memory
+    title: "Auto-Memory"
+    description: "Native persistent cross-session memory — project context, preferences, debugging patterns in .claude/ hierarchy."
+    milestone: true
+    influenced_by:
+      - continuous-claude
+      - letta-subconscious
+      - qmd-memory
+
+  - id: cc-lsp
+    date: "2026-02"
+    side: claude-code
+    category: code-intelligence
+    title: "Native LSP Tool"
+    description: "Go-to-definition, find-references, symbol search — IDE-grade code intelligence for the agent."
+    milestone: true
+    influenced_by:
+      - oh-my-opencode
+
+  - id: cc-teams
+    date: "2026-03"
+    side: claude-code
+    category: orchestration
+    title: "Agent Teams"
+    description: "Team lead orchestrates teammates via shared task list and direct messaging. Mayor/worker hierarchy goes native."
+    milestone: true
+    influenced_by:
+      - gastown
+      - dmux
+      - axel-app
+
+  - id: cc-code-review
+    date: "2026-03"
+    side: claude-code
+    category: review
+    title: "Multi-Agent Code Review"
+    description: "Deploys a team of agents on each pull request for deep, multi-perspective review."
+    milestone: true
+    influenced_by:
+      - gastown
+      - coderabbit
+      - superpowers
+
+  - id: cc-channels
+    date: "2026-03"
+    side: claude-code
+    category: communication
+    title: "Channels & Remote Control"
+    description: "MCP servers push events into running sessions. Continue sessions from phone via browser."
+    milestone: true
+    influenced_by:
+      - kimaki
+      - agentchattr
+      - agent-mail
+
+  - id: cc-insights
+    date: "2026-03"
+    side: claude-code
+    category: transparency
+    title: "/insights Command"
+    description: "Analyzes past month of usage — summarizes projects, suggests workflow improvements."
+    milestone: true
+    influenced_by:
+      - agentlens
+      - entire
+      - readout
+
+  # ── Community projects ──────────────────────────────────
+  - id: ralph-loop
+    date: "2025-07"
+    side: community
+    category: autonomous-loops
+    title: "Ralph Wiggum Loop"
+    author: "Geoffrey Huntley"
+    url: "https://ghuntley.com/specs/ralph/"
+    description: "while true; do claude -p \"$(cat PROMPT.md)\"; done — persistence through iteration. Built an entire language ('Cursed') in a 3-month loop."
+    influences:
+      - cc-plugins
+    lag: "~6 months"
+
+  - id: cchistory
+    date: "2025-08"
+    side: community
+    category: transparency
+    title: "cchistory"
+    author: "Mario Zechner"
+    url: "https://cchistory.mariozechner.at/"
+    description: "Extracted and diffed Claude Code system prompts across every version. First public timeline of Anthropic's prompt evolution."
+    influences:
+      - cc-insights
+
+  - id: acfs
+    date: "2025-10"
+    side: community
+    category: safety
+    title: "Agentic Coding Flywheel (ACFS)"
+    author: "Jeff Emanuel"
+    url: "https://github.com/Dicklesworthstone/agentic_coding_flywheel_setup"
+    description: "14 tools for multi-agent dev: Destructive Command Guard (Rust/SIMD, 50+ patterns), Remote Compilation Hub, Agent Mail. One-command VPS bootstrap."
+    influences:
+      - cc-plugins
+      - cc-channels
+    lag: "~3-4 months"
+
+  - id: agent-mail
+    date: "2025-10"
+    side: community
+    category: communication
+    title: "Agent Mail"
+    author: "Jeff Emanuel"
+    url: "https://github.com/Dicklesworthstone/agentic_coding_flywheel_setup"
+    description: "Inter-agent messaging system letting Claude Code instances signal each other through hooks. First agent-to-agent coordination layer."
+    influences:
+      - cc-teams
+      - cc-channels
+    lag: "~5 months"
+
+  - id: pi-mono
+    date: "2025-11"
+    side: community
+    category: skills
+    title: "pi-mono"
+    author: "Mario Zechner"
+    url: "https://github.com/badlogic/pi-mono"
+    description: "Minimalist agent — 4 tools, <1000 token prompt. Introduced the SKILL.md convention with YAML frontmatter. Cross-tool compatibility by design. Powered OpenClaw (145k+ stars in a week)."
+    influences:
+      - cc-skills
+    lag: "co-developed"
+
+  - id: gastown
+    date: "2025-12"
+    side: community
+    category: orchestration
+    title: "Gas Town"
+    author: "Steve Yegge"
+    url: "https://github.com/steveyegge/gastown"
+    description: "Go-based multi-agent orchestrator. Mayor/Polecat/Witness/Deacon/Refinery roles. 20-30 parallel Claude Code instances via tmux + git worktrees + Beads."
+    influences:
+      - cc-worktrees
+      - cc-teams
+      - cc-code-review
+    lag: "~2-3 months"
+
+  - id: continuous-claude
+    date: "2025-12"
+    side: community
+    category: memory
+    title: "Continuous Claude v3"
+    author: "parcadei"
+    url: "https://github.com/parcadei/Continuous-Claude-v3"
+    description: "Hook-maintained ledgers and handoffs for persistent memory across sessions and compaction. Multi-agent orchestration with isolated context windows."
+    influences:
+      - cc-auto-memory
+    lag: "~2-3 months"
+
+  - id: letta-subconscious
+    date: "2026-01"
+    side: community
+    category: memory
+    title: "Letta Subconscious Plugin"
+    author: "Letta AI"
+    url: "https://x.com/i/status/2015889633968799868"
+    description: "Split-brain architecture: background process forms memories silently while feeding hidden context back to the main agent. Persistent subconscious layer."
+    influences:
+      - cc-auto-memory
+    lag: "~1-2 months"
+
+  - id: qmd-memory
+    date: "2026-01"
+    side: community
+    category: memory
+    title: "QMD Memory"
+    author: "Tobias Lutke"
+    description: "Local BM25 + semantic search engine over Obsidian vaults, loaded via Claude Code skill. Replaced brute-force grep with ranked retrieval."
+    influences:
+      - cc-auto-memory
+    lag: "~1-2 months"
+
+  - id: oh-my-opencode
+    date: "2026-01"
+    side: community
+    category: code-intelligence
+    title: "oh-my-opencode"
+    author: "code-yeongyu"
+    url: "https://github.com/code-yeongyu/oh-my-opencode"
+    description: "Added LSP and AST tools to a coding agent — go-to-definition, find-references, symbol search. IDE-grade code intelligence, not just grep."
+    influences:
+      - cc-lsp
+    lag: "~1-2 months"
+
+  - id: superpowers
+    date: "2026-01"
+    side: community
+    category: review
+    title: "superpowers"
+    author: "Jesse Schwarz (obra)"
+    url: "https://github.com/obra/superpowers"
+    description: "Composable skills framework enforcing brainstorming → planning → TDD → subagent dev → code review. Proved agents do better with structured methodology."
+    influences:
+      - cc-code-review
+    lag: "~2 months"
+
+  - id: coderabbit
+    date: "2025-09"
+    side: community
+    category: review
+    title: "CodeRabbit CLI"
+    author: "CodeRabbit"
+    url: "https://docs.coderabbit.ai/cli"
+    description: "AI-powered code review on PRs and local changes. Unlimited CLI reviews designed for agentic coding loops. Proved the 'AI reviewing AI' pattern."
+    influences:
+      - cc-code-review
+    lag: "~6 months"
+
+  - id: dmux
+    date: "2026-01"
+    side: community
+    category: orchestration
+    title: "dmux"
+    author: "Standard Agents"
+    url: "https://github.com/standardagents/dmux"
+    description: "CLI multiplexer — parallel agents in isolated git worktrees with automatic branching, merging, and cleanup. One-key merge to main."
+    influences:
+      - cc-worktrees
+      - cc-teams
+    lag: "~1-2 months"
+
+  - id: superset
+    date: "2026-01"
+    side: community
+    category: orchestration
+    title: "Superset"
+    author: "superset-sh"
+    url: "https://github.com/superset-sh/superset"
+    description: "Terminal command center for parallel coding agents with git worktree isolation, built-in diff review, and workspace management."
+    influences:
+      - cc-worktrees
+    lag: "~1-2 months"
+
+  - id: axel-app
+    date: "2026-01"
+    side: community
+    category: orchestration
+    title: "Axel-app"
+    author: "txtx"
+    url: "https://github.com/txtx/axel-app"
+    description: "Native macOS task list + Rust CLI orchestrating agents across tmux panes and git worktrees. Shared task list synced across terminals."
+    influences:
+      - cc-teams
+    lag: "~2 months"
+
+  - id: agentchattr
+    date: "2026-01"
+    side: community
+    category: communication
+    title: "agentchattr"
+    author: "bcurts"
+    url: "https://github.com/bcurts/agentchattr"
+    description: "Local chat server for real-time coordination between Claude Code, Codex, Gemini, and humans. @mention-based auto-triggering."
+    influences:
+      - cc-channels
+      - cc-teams
+    lag: "~2 months"
+
+  - id: kimaki
+    date: "2026-01"
+    side: community
+    category: communication
+    title: "Kimaki"
+    author: "remorses"
+    url: "http://kimaki.xyz"
+    description: "Discord bot orchestrating OpenCode agents — each channel maps to a project directory. Send message = trigger code edit."
+    influences:
+      - cc-channels
+    lag: "~2 months"
+
+  - id: agentlens
+    date: "2026-02"
+    side: community
+    category: transparency
+    title: "agentlens"
+    author: "Robert Lange"
+    url: "https://github.com/RobertTLange/agentlens"
+    description: "Local observability for coding-agent sessions across Codex, Claude, Cursor, Gemini, Pi, OpenCode. Unified tracing and inspection."
+    influences:
+      - cc-insights
+
+  - id: entire
+    date: "2026-02"
+    side: community
+    category: transparency
+    title: "Entire"
+    author: "entireio"
+    url: "https://github.com/entireio/cli"
+    description: "Hooks into git to capture AI agent sessions on every push. Searchable record of prompts, responses, and file changes alongside commits."
+    influences:
+      - cc-insights
+
+  - id: readout
+    date: "2026-02"
+    side: community
+    category: transparency
+    title: "Readout"
+    author: "Benji Taylor"
+    description: "Session replays for Claude Code — scrub through past sessions to see every prompt, tool call, and file change on a timeline."
+    influences:
+      - cc-insights
+
+  - id: fractals
+    date: "2026-02"
+    side: community
+    category: orchestration
+    title: "Fractals"
+    author: "TinyAGI"
+    url: "https://github.com/TinyAGI/fractals"
+    description: "Recursive task orchestrator — decomposes goals into a self-similar tree of subtasks, executes each leaf in isolated git worktrees."
+    influences:
+      - cc-teams
+
+  - id: mastra-code
+    date: "2026-03"
+    side: community
+    category: memory
+    title: "Mastra Code"
+    author: "Mastra AI"
+    url: "https://mastra.ai/blog/announcing-mastra-code"
+    description: "Coding agent that never compacts — uses observational memory to compress context without losing information. Watches, observes, reflects."
+
+  - id: letta-context-repos
+    date: "2026-03"
+    side: community
+    category: memory
+    title: "Context Repositories"
+    author: "Letta AI"
+    url: "https://www.letta.com/blog/context-repositories"
+    description: "Git-backed memory system storing agent context as local files. Programmatic management, progressive disclosure, concurrent multi-agent memory."

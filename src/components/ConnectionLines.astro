@@ -1,0 +1,116 @@
+---
+/**
+ * SVG overlay that draws influence arrows from community → claude-code events.
+ * Rendered as a full-width absolute SVG; positions are computed client-side via JS
+ * since Astro components are static.
+ */
+---
+
+<svg class="connections-svg" id="connections-svg" aria-hidden="true">
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="currentColor" opacity="0.5" />
+    </marker>
+  </defs>
+</svg>
+
+<style>
+  .connections-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+  }
+</style>
+
+<script>
+  function drawConnections() {
+    const svg = document.getElementById('connections-svg');
+    if (!svg) return;
+
+    const container = svg.closest('.timeline-container') as HTMLElement;
+    if (!container) return;
+
+    // Clear existing lines
+    svg.querySelectorAll('.connection-path').forEach(el => el.remove());
+
+    const containerRect = container.getBoundingClientRect();
+    const scrollTop = container.scrollTop || 0;
+
+    // Find all community events that have influences
+    document.querySelectorAll('.timeline-event.community').forEach(communityEl => {
+      const sourceId = communityEl.getAttribute('data-id');
+      if (!sourceId) return;
+
+      const category = (communityEl as HTMLElement).dataset.category;
+
+      // Find matching claude-code events that list this as influenced_by
+      document.querySelectorAll(`.timeline-event.claude-code`).forEach(claudeEl => {
+        const targetId = claudeEl.getAttribute('data-id');
+        if (!targetId) return;
+
+        // Check if this claude event is influenced by this community event
+        const influencedBy = claudeEl.getAttribute('data-influenced-by') || '';
+        if (!influencedBy.split(',').includes(sourceId)) return;
+
+        const sourceCard = communityEl.querySelector('.event-card') as HTMLElement;
+        const targetCard = claudeEl.querySelector('.event-card') as HTMLElement;
+        if (!sourceCard || !targetCard) return;
+
+        const sourceRect = sourceCard.getBoundingClientRect();
+        const targetRect = targetCard.getBoundingClientRect();
+
+        // Compute positions relative to container
+        const x1 = sourceRect.right - containerRect.left;
+        const y1 = sourceRect.top + sourceRect.height / 2 - containerRect.top;
+        const x2 = targetRect.left - containerRect.left;
+        const y2 = targetRect.top + targetRect.height / 2 - containerRect.top;
+
+        // Midpoint for the bezier curve
+        const midX = (x1 + x2) / 2;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'url(#connection-gradient)');
+        path.setAttribute('stroke-width', '1.5');
+        path.setAttribute('stroke-dasharray', '6 4');
+        path.setAttribute('opacity', '0.3');
+        path.setAttribute('marker-end', 'url(#arrowhead)');
+        path.classList.add('connection-path', 'connection-line');
+        if (category) path.dataset.category = category;
+
+        svg.appendChild(path);
+      });
+    });
+
+    // Add gradient def if not present
+    if (!svg.querySelector('#connection-gradient')) {
+      const defs = svg.querySelector('defs')!;
+      const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+      gradient.setAttribute('id', 'connection-gradient');
+      gradient.innerHTML = `
+        <stop offset="0%" stop-color="#f59e0b" />
+        <stop offset="100%" stop-color="#7c6aef" />
+      `;
+      defs.appendChild(gradient);
+    }
+  }
+
+  // Draw on load and resize
+  window.addEventListener('load', () => {
+    setTimeout(drawConnections, 200);
+  });
+  window.addEventListener('resize', drawConnections);
+
+  // Redraw when IntersectionObserver fires (scroll-based animation)
+  const observer = new MutationObserver(drawConnections);
+  const timeline = document.querySelector('.timeline-container');
+  if (timeline) {
+    observer.observe(timeline, { childList: false, attributes: true, subtree: true });
+  }
+</script>

@@ -1,0 +1,47 @@
+---
+interface Props {
+  date: string;
+}
+
+const { date } = Astro.props;
+
+const [year, month] = date.split('-');
+const months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const label = `${months[parseInt(month)]} ${year}`;
+---
+
+<div class="month-marker" data-date={date}>
+  <div class="month-line"></div>
+  <span class="month-label mono">{label}</span>
+  <div class="month-line"></div>
+</div>
+
+<style>
+  .month-marker {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .month-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  .month-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+  }
+</style>

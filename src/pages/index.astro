@@ -1,0 +1,265 @@
+---
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { parse } from 'yaml';
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import Legend from '../components/Legend.astro';
+import MonthMarker from '../components/MonthMarker.astro';
+import TimelineEvent from '../components/TimelineEvent.astro';
+import ConnectionLines from '../components/ConnectionLines.astro';
+import LagTable from '../components/LagTable.astro';
+
+// Load timeline data
+const yamlPath = join(process.cwd(), 'src/data/timeline.yaml');
+const data = parse(readFileSync(yamlPath, 'utf-8'));
+
+const { meta, categories, events } = data;
+
+// Sort events by date
+const sortedEvents = [...events].sort((a: any, b: any) => a.date.localeCompare(b.date));
+
+// Group events by month
+const months = new Map<string, any[]>();
+for (const event of sortedEvents) {
+  const key = event.date;
+  if (!months.has(key)) months.set(key, []);
+  months.get(key)!.push(event);
+}
+
+// Build influence lookup: for each claude-code event, which community events influenced it
+const influenceLookup = new Map<string, string[]>();
+for (const event of sortedEvents) {
+  if (event.influenced_by) {
+    influenceLookup.set(event.id, event.influenced_by);
+  }
+}
+
+// Count how many features each community event influenced
+const influenceCount = new Map<string, number>();
+for (const event of sortedEvents) {
+  if (event.influences) {
+    influenceCount.set(event.id, event.influences.length);
+  }
+}
+---
+
+<Layout title={`${meta.title} | ${meta.subtitle}`} description={meta.description}>
+  <Hero title={meta.title} subtitle={meta.subtitle} description={meta.description} />
+  <Legend categories={categories} />
+
+  <main class="timeline-container" id="timeline">
+    <div class="timeline-axis"></div>
+    <ConnectionLines />
+
+    <div class="timeline-events">
+      {Array.from(months.entries()).map(([month, monthEvents]) => (
+        <>
+          <MonthMarker date={month} />
+          {monthEvents.map((event: any) => {
+            const cat = categories[event.category] || { label: event.category, color: '#888', icon: '' };
+            return (
+              <div
+                data-influenced-by={(event.influenced_by || []).join(',')}
+                style="display: contents;"
+              >
+                <TimelineEvent
+                  id={event.id}
+                  date={event.date}
+                  side={event.side}
+                  category={event.category}
+                  categoryColor={cat.color}
+                  categoryIcon={cat.icon}
+                  categoryLabel={cat.label}
+                  title={event.title}
+                  description={event.description}
+                  author={event.author}
+                  url={event.url}
+                  lag={event.lag}
+                  milestone={event.milestone}
+                  influenceCount={influenceCount.get(event.id)}
+                />
+              </div>
+            );
+          })}
+        </>
+      ))}
+    </div>
+
+    <div class="timeline-end">
+      <div class="end-dot"></div>
+      <p class="end-text">The flywheel is still turning.</p>
+      <p class="end-subtext">Community projects being built today are the best preview of what Claude Code ships next.</p>
+    </div>
+  </main>
+
+  <LagTable />
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Data sourced from public repositories, blog posts, and social media.</p>
+      <p>Timeline data lives in <code>src/data/timeline.yaml</code> — PRs welcome.</p>
+      <p class="footer-date">Last updated: {meta.lastUpdated}</p>
+    </div>
+  </footer>
+</Layout>
+
+<style>
+  .timeline-container {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 2rem 4rem;
+  }
+
+  .timeline-axis {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      var(--line) 5%,
+      var(--line) 95%,
+      transparent 100%
+    );
+    transform: translateX(-50%);
+    z-index: 0;
+  }
+
+  .timeline-events {
+    position: relative;
+    z-index: 2;
+  }
+
+  .timeline-end {
+    text-align: center;
+    padding: 3rem 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .end-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 0 20px rgba(124, 106, 239, 0.4);
+    animation: end-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes end-pulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(124, 106, 239, 0.2); }
+    50% { box-shadow: 0 0 30px rgba(124, 106, 239, 0.5); }
+  }
+
+  .end-text {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .end-subtext {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+  }
+
+  .footer-inner {
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .footer-inner p {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-inner code {
+    font-size: 0.75rem;
+    background: var(--bg-card);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .footer-date {
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  /* Scroll-triggered animations */
+  :global(.timeline-event) {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  :global(.timeline-event.visible) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  :global(.timeline-event.community.visible) {
+    animation: slideFromLeft 0.5s ease forwards;
+  }
+
+  :global(.timeline-event.claude-code.visible) {
+    animation: slideFromRight 0.5s ease forwards;
+  }
+
+  @keyframes slideFromLeft {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes slideFromRight {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @media (max-width: 900px) {
+    .timeline-axis {
+      left: 16px;
+    }
+  }
+</style>
+
+<script>
+  // Scroll-triggered entrance animations
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+  );
+
+  document.querySelectorAll('.timeline-event').forEach(el => {
+    observer.observe(el);
+  });
+
+  // Transfer influenced_by data from wrapper div to the timeline-event element
+  document.querySelectorAll('[data-influenced-by]').forEach(wrapper => {
+    const value = wrapper.getAttribute('data-influenced-by');
+    const event = wrapper.querySelector('.timeline-event');
+    if (event && value) {
+      event.setAttribute('data-influenced-by', value);
+    }
+  });
+</script>
