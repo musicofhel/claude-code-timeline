@@ -200,23 +200,29 @@ for (const event of sortedEvents) {
     font-style: italic;
   }
 
-  /* Scroll-triggered animations */
+  /* Cards hidden until observer or instant-show fires */
   :global(.timeline-event) {
     opacity: 0;
     transform: translateY(20px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
   }
 
-  :global(.timeline-event.visible) {
+  /* Items already in viewport on load — show instantly, no animation */
+  :global(.timeline-event.visible-instant) {
     opacity: 1;
     transform: translateY(0);
   }
 
-  :global(.timeline-event.community.visible) {
+  /* Items that scroll into view — animate in */
+  :global(.timeline-event.visible-animated) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  :global(.timeline-event.community.visible-animated) {
     animation: slideFromLeft 0.5s ease forwards;
   }
 
-  :global(.timeline-event.claude-code.visible) {
+  :global(.timeline-event.claude-code.visible-animated) {
     animation: slideFromRight 0.5s ease forwards;
   }
 
@@ -238,28 +244,42 @@ for (const event of sortedEvents) {
 </style>
 
 <script>
-  // Scroll-triggered entrance animations
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    },
-    { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
-  );
-
-  document.querySelectorAll('.timeline-event').forEach(el => {
-    observer.observe(el);
-  });
-
   // Transfer influenced_by data from wrapper div to the timeline-event element
   document.querySelectorAll('[data-influenced-by]').forEach(wrapper => {
     const value = wrapper.getAttribute('data-influenced-by');
     const event = wrapper.querySelector('.timeline-event');
     if (event && value) {
       event.setAttribute('data-influenced-by', value);
+    }
+  });
+
+  // Instantly reveal any cards already in the viewport on load
+  const allEvents = document.querySelectorAll('.timeline-event');
+  const viewportHeight = window.innerHeight;
+
+  allEvents.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < viewportHeight + 50) {
+      el.classList.add('visible-instant');
+    }
+  });
+
+  // Animate cards that scroll into view later
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !entry.target.classList.contains('visible-instant')) {
+          entry.target.classList.add('visible-animated');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+  );
+
+  allEvents.forEach(el => {
+    if (!el.classList.contains('visible-instant')) {
+      observer.observe(el);
     }
   });
 </script>

@@ -42,6 +42,14 @@ categories:
     label: "Code Review"
     color: "#84cc16"
     icon: "✅"
+  remote-access:
+    label: "Remote & Mobile"
+    color: "#14b8a6"
+    icon: "📱"
+  voice:
+    label: "Voice"
+    color: "#d946ef"
+    icon: "🎙️"
 
 events:
   # ── Claude Code milestones ──────────────────────────────
@@ -143,6 +151,7 @@ events:
       - gastown
       - dmux
       - axel-app
+      - paperclip
 
   - id: cc-code-review
     date: "2026-03"
@@ -160,13 +169,28 @@ events:
     date: "2026-03"
     side: claude-code
     category: communication
-    title: "Channels & Remote Control"
-    description: "MCP servers push events into running sessions. Continue sessions from phone via browser."
+    title: "Channels"
+    description: "MCP servers push real-time events (CI results, chat messages, webhooks) into running sessions. Telegram and Discord bridges."
     milestone: true
     influenced_by:
       - kimaki
       - agentchattr
       - agent-mail
+      - woz
+      - spacebot
+      - vercel-chat-sdk
+
+  - id: cc-remote-control
+    date: "2026-03"
+    side: claude-code
+    category: remote-access
+    title: "Remote Control"
+    description: "Continue local coding sessions from any device via browser or mobile app. Kick off a task in terminal, pick it up from your phone."
+    milestone: true
+    influenced_by:
+      - openclaw
+      - litter
+      - granda-otg
 
   - id: cc-insights
     date: "2026-03"
@@ -180,6 +204,48 @@ events:
       - entire
       - readout
 
+  - id: cc-voice
+    date: "2026-03"
+    side: claude-code
+    category: voice
+    title: "Voice Mode"
+    description: "/voice command for hands-free coding sessions. Talk through problems, dictate changes, get spoken status updates."
+    milestone: true
+    influenced_by:
+      - openclaw
+
+  - id: cc-security
+    date: "2026-03"
+    side: claude-code
+    category: safety
+    title: "Security Scanning"
+    description: "Research preview of native security analysis — vulnerability detection and remediation integrated into the coding workflow."
+    milestone: true
+    influenced_by:
+      - acfs
+      - coderabbit
+
+  - id: cc-loop
+    date: "2026-03"
+    side: claude-code
+    category: autonomous-loops
+    title: "/loop Scheduler"
+    description: "Run prompts or slash commands on recurring intervals. Native cron-like scheduling for background agent tasks."
+    milestone: true
+    influenced_by:
+      - ralph-loop
+      - openfang
+
+  - id: cc-computer-use
+    date: "2026-03"
+    side: claude-code
+    category: code-intelligence
+    title: "Computer Use + Dispatch"
+    description: "Agent controls browser and GUI applications directly. Dispatch tasks to visual interfaces alongside terminal workflows."
+    milestone: true
+    influenced_by:
+      - spacebot
+
   # ── Community projects ──────────────────────────────────
   - id: ralph-loop
     date: "2025-07"
@@ -191,6 +257,7 @@ events:
     description: "while true; do claude -p \"$(cat PROMPT.md)\"; done — persistence through iteration. Built an entire language ('Cursed') in a 3-month loop."
     influences:
       - cc-plugins
+      - cc-loop
     lag: "~6 months"
 
   - id: cchistory
@@ -204,6 +271,19 @@ events:
     influences:
       - cc-insights
 
+  - id: coderabbit
+    date: "2025-09"
+    side: community
+    category: review
+    title: "CodeRabbit CLI"
+    author: "CodeRabbit"
+    url: "https://docs.coderabbit.ai/cli"
+    description: "AI-powered code review on PRs and local changes. Unlimited CLI reviews designed for agentic coding loops. Proved the 'AI reviewing AI' pattern."
+    influences:
+      - cc-code-review
+      - cc-security
+    lag: "~6 months"
+
   - id: acfs
     date: "2025-10"
     side: community
@@ -215,6 +295,7 @@ events:
     influences:
       - cc-plugins
       - cc-channels
+      - cc-security
     lag: "~3-4 months"
 
   - id: agent-mail
@@ -242,6 +323,19 @@ events:
       - cc-skills
     lag: "co-developed"
 
+  - id: openclaw
+    date: "2025-12"
+    side: community
+    category: remote-access
+    title: "OpenClaw"
+    author: "OpenClaw"
+    url: "https://getclawdbot.com/"
+    description: "Local AI agent that went mainstream as the gateway to your PC — voice mode, live canvas, skill ecosystem, 12+ messaging platform bridges. 145k+ stars in a week."
+    influences:
+      - cc-remote-control
+      - cc-voice
+    lag: "~3 months"
+
   - id: gastown
     date: "2025-12"
     side: community
@@ -267,6 +361,18 @@ events:
     influences:
       - cc-auto-memory
     lag: "~2-3 months"
+
+  - id: granda-otg
+    date: "2026-01"
+    side: community
+    category: remote-access
+    title: "Claude Code On-The-Go"
+    author: "granda"
+    url: "https://granda.org/en/2026/01/02/claude-code-on-the-go/"
+    description: "Guide to running parallel Claude Code agents from an iPhone — cloud VM, Tailscale VPN, mosh, tmux, push notifications. Popularized the phone-based dev workflow."
+    influences:
+      - cc-remote-control
+    lag: "~2 months"
 
   - id: letta-subconscious
     date: "2026-01"
@@ -314,18 +420,6 @@ events:
     influences:
       - cc-code-review
     lag: "~2 months"
-
-  - id: coderabbit
-    date: "2025-09"
-    side: community
-    category: review
-    title: "CodeRabbit CLI"
-    author: "CodeRabbit"
-    url: "https://docs.coderabbit.ai/cli"
-    description: "AI-powered code review on PRs and local changes. Unlimited CLI reviews designed for agentic coding loops. Proved the 'AI reviewing AI' pattern."
-    influences:
-      - cc-code-review
-    lag: "~6 months"
 
   - id: dmux
     date: "2026-01"
@@ -384,7 +478,19 @@ events:
     title: "Kimaki"
     author: "remorses"
     url: "http://kimaki.xyz"
-    description: "Discord bot orchestrating OpenCode agents — each channel maps to a project directory. Send message = trigger code edit."
+    description: "Discord bot orchestrating OpenCode agents — each channel maps to a project directory. Send message = trigger code edit. The smoking gun for Channels."
+    influences:
+      - cc-channels
+    lag: "~2 months"
+
+  - id: woz
+    date: "2026-01"
+    side: community
+    category: communication
+    title: "Woz"
+    author: "terminaluse"
+    url: "https://woz.terminaluse.com/"
+    description: "Run and manage AI agents directly from Slack. Teams deploy and interact with agents in their existing workspace without switching tools."
     influences:
       - cc-channels
     lag: "~2 months"
@@ -432,6 +538,43 @@ events:
     influences:
       - cc-teams
 
+  - id: spacebot
+    date: "2026-02"
+    side: community
+    category: communication
+    title: "Spacebot"
+    author: "Jamie Pine"
+    url: "http://spacebot.sh"
+    description: "Rust-based agentic OS for Slack/Discord. Separates conversation from tool execution with branches and workers. Coding workers, browser automation, structured memory."
+    influences:
+      - cc-channels
+      - cc-computer-use
+    lag: "~1 month"
+
+  - id: litter
+    date: "2026-02"
+    side: community
+    category: remote-access
+    title: "Litter"
+    author: "dnakov"
+    url: "https://github.com/dnakov/litter"
+    description: "Native iOS and Android mobile client for OpenAI Codex. Remote and on-device execution via a shared Rust bridge. Mobile-first coding agent."
+    influences:
+      - cc-remote-control
+    lag: "~1 month"
+
+  - id: openfang
+    date: "2026-02"
+    side: community
+    category: autonomous-loops
+    title: "OpenFang"
+    author: "OpenFang"
+    url: "https://www.openfang.sh/"
+    description: "Rust agent OS with autonomous 'Hands' that run on schedules. Knowledge graphs, 40 channel integrations, 26 LLM providers. Self-hostable, security-hardened."
+    influences:
+      - cc-loop
+    lag: "~1 month"
+
   - id: mastra-code
     date: "2026-03"
     side: community
@@ -449,3 +592,27 @@ events:
     author: "Letta AI"
     url: "https://www.letta.com/blog/context-repositories"
     description: "Git-backed memory system storing agent context as local files. Programmatic management, progressive disclosure, concurrent multi-agent memory."
+
+  - id: vercel-chat-sdk
+    date: "2026-03"
+    side: community
+    category: communication
+    title: "Vercel Chat SDK"
+    author: "Guillermo Rauch"
+    url: "https://x.com/i/status/2027472474984878539"
+    description: "Universal API (npm i chat) for building AI agents across all chat platforms. Telegram adapter, Discord bridges. Platform-agnostic agent communication."
+    influences:
+      - cc-channels
+    lag: "weeks"
+
+  - id: paperclip
+    date: "2026-03"
+    side: community
+    category: orchestration
+    title: "Paperclip"
+    author: "Sparkwave"
+    url: "https://github.com/paperclipai/paperclip"
+    description: "Open-source orchestration for agent companies — org charts, budgets, governance, ticket-based task management. Six autonomous agents coordinated via issues as single source of truth."
+    influences:
+      - cc-teams
+    lag: "weeks"
